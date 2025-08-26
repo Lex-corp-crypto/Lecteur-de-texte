@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecteur Vocal Intelligent - Version Améliorée</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            margin: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #5c6bc0;
+            margin-bottom: 10px;
+            font-size: 2.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            color: #777;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .text-input {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .text-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #5c6bc0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            line-height: 1.6;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #5c6bc0;
+            box-shadow: 0 0 0 3px rgba(92, 107, 192, 0.2);
+        }
+        
+        .text-tools {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .text-tools button {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .text-tools button:hover {
+            background: #e9e9e9;
+        }
+        
+        .text-tools span {
+            font-size: 14px;
+            color: #777;
+            display: flex;
+            align-items: center;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #5c6bc0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 14px;
+        }
+        
+        input[type="range"] {
+            padding: 0;
+            height: 20px;
+        }
+        
+        .range-values {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #777;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 140px;
+        }
+        
+        .play-btn {
+            background: linear-gradient(to right, #5c6bc0, #8e99f3);
+            color: white;
+            box-shadow: 0 4px 10px rgba(92, 107, 192, 0.3);
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(to right, #4a5699, #7c87d8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(92, 107, 192, 0.4);
+        }
+        
+        .pause-btn {
+            background: linear-gradient(to right, #ff9800, #ffb74d);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+        }
+        
+        .pause-btn:hover {
+            background: linear-gradient(to right, #e68900, #f5a742);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 152, 0, 0.4);
+        }
+        
+        .stop-btn {
+            background: linear-gradient(to right, #ef5350, #ef9a9a);
+            color: white;
+            box-shadow: 0 4px 10px rgba(239, 83, 80, 0.3);
+        }
+        
+        .stop-btn:hover {
+            background: linear-gradient(to right, #d14542, #e58a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239, 83, 80, 0.4);
+        }
+        
+        .bookmark-btn {
+            background: linear-gradient(to right, #66bb6a, #9ccc65);
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 187, 106, 0.3);
+        }
+        
+        .bookmark-btn:hover {
+            background: linear-gradient(to right, #58a85c, #8bb75c);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 187, 106, 0.4);
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .reading {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            display: block;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+        
+        .progress-container {
+            margin-top: 25px;
+            background: #f0f0f0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #5c6bc0, #8e99f3);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .bookmarks-panel {
+            margin-top: 25px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .bookmarks-panel h3 {
+            color: #5c6bc0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .bookmark-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #5c6bc0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .bookmark-item button {
+            padding: 5px 10px;
+            font-size: 12px;
+            min-width: auto;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .theme-switcher {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+        
+        .theme-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            min-width: auto;
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .dark-theme {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #f0f0f0;
+        }
+        
+        .dark-theme .container {
+            background-color: rgba(40, 44, 52, 0.95);
+            color: #f0f0f0;
+        }
+        
+        .dark-theme textarea {
+            background-color: #2c3e50;
+            color: #f0f0f0;
+            border-color: #34495e;
+        }
+        
+        .dark-theme .controls,
+        .dark-theme .bookmarks-panel {
+            background: #2c3e50;
+        }
+        
+        .dark-theme .bookmark-item {
+            background: #34495e;
+            color: #f0f0f0;
+        }
+        
+        .dark-theme .text-tools button {
+            background: #34495e;
+            color: #f0f0f0;
+            border-color: #2c3e50;
+        }
+        
+        .dark-theme footer {
+            color: #aaa;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19V5l11-2v16"></path>
+                    <path d="M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
+                    <path d="M20 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
+                </svg>
+                Lecteur Vocal Intelligent
+            </h1>
+            <p class="subtitle">Une IA de synthèse vocale avancée fonctionnant sans connexion internet avec gestion des marque-pages</p>
+            
+            <div class="theme-switcher">
+                <button id="theme-btn" class="theme-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    Mode Sombre
+                </button>
+            </div>
+        </header>
+        
+        <div class="text-input">
+            <label for="text-to-read">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                Texte à lire à haute voix :
+            </label>
+            <textarea id="text-to-read" placeholder="Saisissez ou collez votre texte ici...">Bonjour ! Je suis votre assistant de lecture vocal amélioré. Je peux lire n'importe quel texte que vous saisissez, même sans connexion Internet. Vous pouvez maintenant utiliser des marque-pages, voir votre progression de lecture et personnaliser davantage votre expérience. Profitez de votre lecture !</textarea>
+            
+            <div class="text-tools">
+                <div>
+                    <button id="clear-text">Effacer le texte</button>
+                    <button id="sample-text">Texte exemple</button>
+                </div>
+                <span id="word-count">Mots: 0</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="voice-select">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    Voix :
+                </label>
+                <select id="voice-select"></select>
+            </div>
+            
+            <div class="control-group">
+                <label for="rate-control">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Vitesse de lecture:
+                </label>
+                <input type="range" id="rate-control" min="0.5" max="2" value="1" step="0.1">
+                <div class="range-values">
+                    <span>Lente</span>
+                    <span>Normale</span>
+                    <span>Rapide</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="pitch-control">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14"></path>
+                        <path d="M17 9l-5-5-5 5"></path>
+                    </svg>
+                    Hauteur de voix:
+                </label>
+                <input type="range" id="pitch-control" min="0.5" max="2" value="1" step="0.1">
+                <div class="range-values">
+                    <span>Grave</span>
+                    <span>Normale</span>
+                    <span>Aiguë</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        
+        <div class="buttons">
+            <button id="play-btn" class="play-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Lire
+            </button>
+            <button id="pause-btn" class="pause-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+                Pause
+            </button>
+            <button id="stop-btn" class="stop-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+                Arrêter
+            </button>
+            <button id="bookmark-btn" class="bookmark-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Marque-page
+            </button>
+        </div>
+        
+        <div id="bookmarks-panel" class="bookmarks-panel">
+            <h3>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Marque-pages
+            </h3>
+            <div id="bookmarks-list"></div>
+        </div>
+        
+        <div id="status" class="status"></div>
+        
+        <footer>
+            <p>Cette application utilise la technologie de synthèse vocale de votre navigateur et fonctionne complètement hors ligne.</p>
+            <p>✅ Lecture en cours - ✅ Marque-pages - ✅ Barre de progression - ✅ Mode sombre</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textToRead = document.getElementById('text-to-read');
+            const playBtn = document.getElementById('play-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const bookmarkBtn = document.getElementById('bookmark-btn');
+            const voiceSelect = document.getElementById('voice-select');
+            const rateControl = document.getElementById('rate-control');
+            const pitchControl = document.getElementById('pitch-control');
+            const status = document.getElementById('status');
+            const progressBar = document.getElementById('progress-bar');
+            const bookmarksPanel = document.getElementById('bookmarks-panel');
+            const bookmarksList = document.getElementById('bookmarks-list');
+            const clearTextBtn = document.getElementById('clear-text');
+            const sampleTextBtn = document.getElementById('sample-text');
+            const wordCount = document.getElementById('word-count');
+            const themeBtn = document.getElementById('theme-btn');
+            
+            let speechSynthesis = window.speechSynthesis;
+            let speechUtterance = null;
+            let bookmarks = JSON.parse(localStorage.getItem('bookmarks')) || [];
+            let isPlaying = false;
+            let currentText = "";
+            
+            // Mettre à jour le compteur de mots
+            function updateWordCount() {
+                const text = textToRead.value;
+                const count = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                wordCount.textContent = `Mots: ${count}`;
+            }
+            
+            textToRead.addEventListener('input', updateWordCount);
+            updateWordCount();
+            
+            // Charger les voix disponibles
+            function loadVoices() {
+                const voices = speechSynthesis.getVoices();
+                voiceSelect.innerHTML = '';
+                
+                // Filtrer les voix en français
+                const frenchVoices = voices.filter(voice => 
+                    voice.lang.startsWith('fr') || voice.lang.startsWith('fr-')
+                );
+                
+                // Si pas de voix en français, afficher toutes les voix disponibles
+                const voicesToShow = frenchVoices.length > 0 ? frenchVoices : voices;
+                
+                voicesToShow.forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = voice.name;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    
+                    if (voice.default) {
+                        option.textContent += ' — Par défaut';
+                    }
+                    
+                    voiceSelect.appendChild(option);
+                });
+            }
+            
+            // Initialiser les voix
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+            
+            loadVoices();
+            
+            // Mettre à jour les valeurs des contrôles
+            rateControl.addEventListener('input', function() {
+                if (speechUtterance) {
+                    speechUtterance.rate = parseFloat(rateControl.value);
+                }
+            });
+            
+            pitchControl.addEventListener('input', function() {
+                if (speechUtterance) {
+                    speechUtterance.pitch = parseFloat(pitchControl.value);
+                }
+            });
+            
+            // Lire le texte
+            playBtn.addEventListener('click', function() {
+                if (speechSynthesis.speaking && !speechSynthesis.paused) {
+                    speechSynthesis.resume();
+                    isPlaying = true;
+                    return;
+                }
+                
+                if (textToRead.value.trim() === '') {
+                    status.textContent = 'Veuillez saisir du texte à lire.';
+                    status.className = 'status error';
+                    return;
+                }
+                
+                // Arrêter toute lecture en cours
+                speechSynthesis.cancel();
+                
+                // Créer une nouvelle instance de SpeechSynthesisUtterance
+                speechUtterance = new SpeechSynthesisUtterance(textToRead.value);
+                currentText = textToRead.value;
+                
+                // Définir la voix sélectionnée
+                const voices = speechSynthesis.getVoices();
+                const selectedVoice = voices.find(voice => voice.name === voiceSelect.value);
+                if (selectedVoice) {
+                    speechUtterance.voice = selectedVoice;
+                }
+                
+                // Définir la vitesse et la hauteur
+                speechUtterance.rate = parseFloat(rateControl.value);
+                speechUtterance.pitch = parseFloat(pitchControl.value);
+                
+                // Gérer les événements
+                speechUtterance.onstart = function() {
+                    status.textContent = 'Lecture en cours...';
+                    status.className = 'status reading';
+                    isPlaying = true;
+                    progressBar.style.width = '0%';
+                };
+                
+                speechUtterance.onend = function() {
+                    status.textContent = 'Lecture terminée.';
+                    setTimeout(() => {
+                        status.className = 'status';
+                        status.style.display = 'none';
+                    }, 3000);
+                    isPlaying = false;
+                    progressBar.style.width = '100%';
+                };
+                
+                speechUtterance.onerror = function(event) {
+                    status.textContent = 'Erreur: ' + event.error;
+                    status.className = 'status error';
+                    isPlaying = false;
+                };
+                
+                // Mettre à jour la barre de progression
+                speechUtterance.onboundary = function(event) {
+                    if (event.name === 'word' || event.name === 'sentence') {
+                        const progress = (event.charIndex / currentText.length) * 100;
+                        progressBar.style.width = `${progress}%`;
+                    }
+                };
+                
+                // Démarrer la lecture
+                speechSynthesis.speak(speechUtterance);
+            });
+            
+            // Mettre en pause la lecture
+            pauseBtn.addEventListener('click', function() {
+                if (speechSynthesis.speaking && !speechSynthesis.paused) {
+                    speechSynthesis.pause();
+                    status.textContent = 'Lecture en pause';
+                    status.className = 'status';
+                    isPlaying = false;
+                }
+            });
+            
+            // Arrêter la lecture
+            stopBtn.addEventListener('click', function() {
+                speechSynthesis.cancel();
+                status.textContent = 'Lecture arrêtée';
+                status.className = 'status';
+                isPlaying = false;
+                
+                setTimeout(() => {
+                    status.className = 'status';
+                    status.style.display = 'none';
+                }, 3000);
+            });
+            
+            // Ajouter un marque-page
+            bookmarkBtn.addEventListener('click', function() {
+                if (!isPlaying) {
+                    status.textContent = 'Veuillez démarrer la lecture pour ajouter un marque-page';
+                    status.className = 'status error';
+                    setTimeout(() => {
+                        status.className = 'status';
+                        status.style.display = 'none';
+                    }, 3000);
+                    return;
+                }
+                
+                const text = textToRead.value;
+                const position = speechUtterance ? Math.floor((speechUtterance.charIndex / text.length) * 100) : 0;
+                
+                // Extraire un extrait du texte autour de la position actuelle
+                const start = Math.max(0, speechUtterance.charIndex - 30);
+                const end = Math.min(text.length, speechUtterance.charIndex + 70);
+                const excerpt = text.substring(start, end) + '...';
+                
+                const bookmark = {
+                    text: excerpt,
+                    position: position,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                bookmarks.push(bookmark);
+                localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+                
+                status.textContent = 'Marque-page ajouté !';
+                status.className = 'status reading';
+                
+                updateBookmarksList();
+                bookmarksPanel.style.display = 'block';
+                
+                setTimeout(() => {
+                    status.className = 'status';
+                    status.style.display = 'none';
+                }, 2000);
+            });
+            
+            // Mettre à jour la liste des marque-pages
+            function updateBookmarksList() {
+                bookmarksList.innerHTML = '';
+                
+                if (bookmarks.length === 0) {
+                    bookmarksList.innerHTML = '<p>Aucun marque-page enregistré</p>';
+                    return;
+                }
+                
+                bookmarks.forEach((bookmark, index) => {
+                    const bookmarkElement = document.createElement('div');
+                    bookmarkElement.className = 'bookmark-item';
+                    
+                    bookmarkElement.innerHTML = `
+                        <div>
+                            <strong>Position: ${bookmark.position}%</strong> (${bookmark.timestamp})
+                            <p>${bookmark.text}</p>
+                        </div>
+                        <button class="delete-bookmark" data-index="${index}">Supprimer</button>
+                    `;
+                    
+                    bookmarksList.appendChild(bookmarkElement);
+                });
+                
+                // Ajouter des écouteurs d'événements pour les boutons de suppression
+                document.querySelectorAll('.delete-bookmark').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        bookmarks.splice(index, 1);
+                        localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+                        updateBookmarksList();
+                    });
+                });
+            }
+            
+            // Effacer le texte
+            clearTextBtn.addEventListener('click', function() {
+                textToRead.value = '';
+                updateWordCount();
+            });
+            
+            // Charger un texte exemple
+            sampleTextBtn.addEventListener('click', function() {
+                textToRead.value = "Les nouvelles technologies ont révolutionné notre façon de communiquer et d'accéder à l'information. Aujourd'hui, il est possible de transformer n'importe quel texte en parole grâce à des synthétiseurs vocaux de plus en plus perfectionnés. Ces outils sont particulièrement utiles pour les personnes malvoyantes, mais aussi pour tous ceux qui souhaitent écouter un contenu plutôt que de le lire. La synthèse vocale permet une consommation de l'information plus flexible, que ce soit pendant les déplacements, lors de la pratique d'une activité sportive ou simplement pour reposer ses yeux.";
+                updateWordCount();
+            });
+            
+            // Basculer entre les modes clair et sombre
+            themeBtn.addEventListener('click', function() {
+                document.body.classList.toggle('dark-theme');
+                
+                if (document.body.classList.contains('dark-theme')) {
+                    themeBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        Mode Clair
+                    `;
+                } else {
+                    themeBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        Mode Sombre
+                    `;
+                }
+            });
+            
+            // Initialiser les marque-pages
+            updateBookmarksList();
+        });
+    </script>
+</body>
+</html>
